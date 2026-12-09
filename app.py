@@ -105,16 +105,19 @@ if submitted:
         if balls_bowled <= 0:
             st.warning("Enter at least one ball of play.")
         else:
-            sample = pd.DataFrame([{
-            "batting_team": batting_team,
-            "bowling_team": bowling_team,
-            "city": city,
-            "current_score": current_score,
-            "balls_left": max(0, 120 - balls_bowled),
-            "wicket_left": 10 - wickets_lost,
-            "current_run_rate": current_score * 6 / balls_bowled,
-            "last_five": last_five,
-        }], columns=FEATURES)
+            sample = pd.DataFrame(
+                [{
+                    "batting_team": batting_team,
+                    "bowling_team": bowling_team,
+                    "city": city,
+                    "current_score": current_score,
+                    "balls_left": max(0, 120 - balls_bowled),
+                    "wicket_left": 10 - wickets_lost,
+                    "current_run_rate": current_score * 6 / balls_bowled,
+                    "last_five": last_five,
+                }],
+                columns=FEATURES,
+            )
             prediction = max(current_score, round(float(model.predict(sample)[0])))
             st.success(f"Estimated final score: {prediction} runs")
             st.metric("Projected additional runs", max(0, prediction - current_score))

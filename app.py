@@ -97,11 +97,15 @@ with st.form("prediction_form"):
     submitted = st.form_submit_button("Predict final score", type="primary", use_container_width=True)
 
 if submitted:
-    balls_bowled = min(120, int(overs) * 6 + round((overs - int(overs)) * 10))
-    if balls_bowled <= 0:
-        st.warning("Enter at least one ball of play.")
+    balls_in_current_over = round((overs - int(overs)) * 10)
+    if balls_in_current_over > 5:
+        st.warning("Cricket overs use ball notation from .0 to .5. For example, enter 10.4 for 10 overs and 4 balls.")
     else:
-        sample = pd.DataFrame([{
+        balls_bowled = min(120, int(overs) * 6 + balls_in_current_over)
+        if balls_bowled <= 0:
+            st.warning("Enter at least one ball of play.")
+        else:
+            sample = pd.DataFrame([{
             "batting_team": batting_team,
             "bowling_team": bowling_team,
             "city": city,
@@ -111,7 +115,7 @@ if submitted:
             "current_run_rate": current_score * 6 / balls_bowled,
             "last_five": last_five,
         }], columns=FEATURES)
-        prediction = max(current_score, round(float(model.predict(sample)[0])))
-        st.success(f"Estimated final score: {prediction} runs")
-        st.metric("Projected additional runs", max(0, prediction - current_score))
-        st.caption("This model is trained on historical T20I data and does not account for live pitch, weather, player form or real-time match conditions.")
+            prediction = max(current_score, round(float(model.predict(sample)[0])))
+            st.success(f"Estimated final score: {prediction} runs")
+            st.metric("Projected additional runs", max(0, prediction - current_score))
+            st.caption("This model is trained on historical T20I data and does not account for live pitch, weather, player form or real-time match conditions.")
